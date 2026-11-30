@@ -863,20 +863,20 @@ A rebound is dephasing followed by rephasing when velocity varies inside the vox
 
 ::: {.columns}
 ::: {.column width="50%"}
-![](presentation_files/figures/hutchinson2025_fig3ac.png){style="height: 275px; width: auto; display: block; margin-left: auto; margin-right: auto;"}
+![](presentation_files/figures/hutchinson2025_fig3ac.png){style="height: 400px; width: auto; display: block; margin-left: auto; margin-right: auto;"}
 
 Simulated IVIM maps and regional analysis
 :::
 ::: {.column width="50%"}
-![](presentation_files/figures/hutchinson2025_fig4ac.png){style="height: 275px; width: auto; display: block; margin-left: auto; margin-right: auto;"}
+![](presentation_files/figures/hutchinson2025_fig4ac.png){style="height: 400px; width: auto; display: block; margin-left: auto; margin-right: auto;"}
 
 In vivo IVIM maps: healthy vs. compromised pregnancies
 :::
 :::
 
-- Higher $f$ and $D^*$ towards the maternal side in healthy pregnancies.
+<!-- - Higher $f$ and $D^*$ towards the maternal side in healthy pregnancies.
 - Lower $D$ across all ROIs in compromised pregnancies.
-- Apparent diffusion-like signal decay without simulated Brownian motion.
+- Apparent diffusion-like signal decay without simulated Brownian motion. -->
 
 ::: {.takeaway}
 **IVIM parameters may reflect maternal haemodynamics, not only tissue diffusion and microvascular perfusion.**
