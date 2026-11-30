@@ -1,33 +1,30 @@
 ---
-title: |
-  Go with the Flow: \
-  Using Extensible and Shareable Motion Phantoms in KomaMRI
-author: "Carlos Castillo Passi"
-date: 11 December 2025
+title: "Introduction to numerical phantoms and MRI sequence simulation with KomaMRI"
+author: "Pablo Villacorta-Aylagas & Carlos Castillo Passi"
+date: 1 December 2026
 toc: true
 toc-depth: 1
 toc-title: "Outline"
 format:
     revealjs:
       date-format: "DD MMM YYYY"
-      logo: presentation_files/figures/Stanford_logo.png
+      logo: presentation_files/figures/Stanford_UVa_logo.png
       css: presentation_files/styles/style.css
       bibliography: presentation_files/MyLibrary.bib
       csl: presentation_files/ieee.csl
       menu: true
       slide-number: c/t
       auto-play-media: true
-      self-contained: true
+      self-contained: false
       controls: true
 title-slide-attributes:
-  data-background-image: presentation_files/figures/ThesisCover.svg
-  data-background-position: top
+  data-background-image: presentation_files/figures/banner.gif
 engine: julia
 code-line-numbers: false
 highlight-style: github-light
 filters:
    - include-code-files
-footer: "MRITogether 2025 - Carlos Castillo Passi"
+footer: "MRITogether 2026 - Pablo Villacorta-Aylagas & Carlos Castillo-Passi"
 execute-dir: project
 julia:
   exeflags: 
@@ -36,101 +33,174 @@ project:
   output-dir: _site      # where HTML + *_files go
   
 ---
-# Presentation and material link
+# Presentation and material link {.unlisted}
 
-github.com/cncastillo/KomaMRI_MRITogether2025
+github.com/pvillacorta/KomaMRI_MRITogether2026
 
 <center>
-{{< qrcode https://github.com/cncastillo/KomaMRI_MRITogether2025 width=300 height=300 >}}
+{{< qrcode https://github.com/pvillacorta/KomaMRI_MRITogether2026 width=300 height=300 >}}
 </center>
 
 
+# Motivation: MRI simulation
+## Simulating the MR phenomenon
 
-# Motivation
-## The Bloch equations
-Describe the evolution of the magnetization:
-$$
-\frac{\mathrm{d}\vec{M}}{\mathrm{d}t} = \gamma \vec{M} \times \vec{B}(t) - \left(
-\frac{M_x}{T_2},
-\frac{M_y}{T_2},
-\frac{M_z - M_0}{T_1}
-\right)
-$$
+:::: {.columns}
+
+::: {.column .subpoints width="50%"}
+
+- **Learning and training**
+  - Explore MR physics, magnetization dynamics 
+    and image formation.
+
+- **Pulse sequence development**
+  - Design, testing and optimization.
+
+- **Synthetic data generation**
+  - Synthetic datasets with known ground truth.
+    <!-- for algorithm training and validation. -->
+
+:::
+
+::: {.column width="50%"}
+
+![](presentation_files/figures/mri_simulation.svg){width="100%"}
+
+:::
+
+::::
+
+
+## The Bloch equations {auto-animate=true auto-animate-duration="0.55"}
+Describe the evolution of the magnetization [@peder_2025_17967361]:
+
+:::: {.bloch-line .eq-small}
+::: {data-id="bloch-lhs"}
+$\displaystyle \frac{d\vec{M}(\vec{r},t)}{dt} =$
+:::
+::: {data-id="bloch-rhs-full"}
+$\displaystyle
+\gamma \vec{M}(\vec{r},t) \times \vec{B}(\vec{r},t)
++
+\begin{bmatrix}
+-1/T_2(\vec{r})& 0 & 0 \\
+0 & -1/T_2(\vec{r}) & 0 \\
+0 & 0 & -1/T_1(\vec{r})
+\end{bmatrix}
+\vec{M}(\vec{r},t)
++
+\begin{bmatrix}
+ 0 \\
+ 0 \\
+M_0(\vec{r})/T_1(\vec{r})
+\end{bmatrix}$
+:::
+::::
 
 - $\vec{M}$ is the **measurement**, 
 - $\vec{B}(t)$ is what we control with the **pulse sequence**, 
-- $(M_0, T_1, T_2)$ are **tissue properties**.
+- $(M_0, T_1, T_2)$ are **tissue properties** → **numerical phantom**
 
+## What's a numerical phantom? {auto-animate=true auto-animate-duration="0.55"}
 
-## This equation is not really special, it is just an ODE
+:::: {.columns}
+::: {.column .subpoints width="55%"}
 
+:::::: {.bloch-line .eq-small}
+::: {data-id="bloch-lhs"}
+$\displaystyle \frac{d\vec{M}(\vec{r},t)}{dt} =$
+:::
+::::: {.bloch-swap}
+:::: {.fragment .fade-out fragment-index=0 data-id="bloch-rhs-short"}
+$\displaystyle \mathrm{bloch}(\vec{B}, M_0, T_1, T_2, \Delta\omega, \vec{r}, t)$
+::::
+:::: {.fragment .fade-in-then-out fragment-index=0}
+$\displaystyle \mathrm{bloch}(\vec{B}, \color{blue}{\boxed{M_0}}, \color{blue}{\boxed{T_1}}, \color{blue}{\boxed{T_2}}, \color{blue}{\boxed{\Delta\omega}}, \vec{r}, t)$
+::::
+:::: {.fragment .fade-in fragment-index=1}
+$\displaystyle \mathrm{bloch}(\vec{B}, \color{blue}{\boxed{M_0}}, \color{blue}{\boxed{T_1}}, \color{blue}{\boxed{T_2}}, \color{blue}{\boxed{\Delta\omega}}, \color{red}{\boxed{\vec{r}}}, \color{red}{\boxed{t}})$
+::::
+:::::
+::::::
+
+::::: {.spin-slot}
+:::: {.fragment .fade-out fragment-index=2}
+- Computer model of the body, or a part of it
+- Stands in for a real object in an MRI experiment
+- Stores position and tissue values: T1, T2, PD,<br>off-resonance
+::::
+
+:::: {.fragment .fade-in .spin-in-column fragment-index=2}
 $$
-\Large \frac{\mathrm{d}\vec{M}}{\mathrm{d}t} = \mathrm{bloch}(t, \vec{M})
+\begin{aligned}
+\frac{d\vec{M}(\vec{r}_{\color{red}{1}},t)}{dt} &= \mathrm{bloch}(\vec{B},{M_0}_{\color{red}{1}}, {T_1}_{\color{red}{1}}, {T_2}_{\color{red}{1}}, {\Delta\omega}_{\color{red}{1}}, \vec{r}_{\color{red}{1}}, t)\\
+\frac{d\vec{M}(\vec{r}_{\color{red}{2}},t)}{dt} &= \mathrm{bloch}(\vec{B},{M_0}_{\color{red}{2}}, {T_1}_{\color{red}{2}}, {T_2}_{\color{red}{2}}, {\Delta\omega}_{\color{red}{2}}, \vec{r}_{\color{red}{2}}, t)\\
+&\vdots\\
+\frac{d\vec{M}(\vec{r}_{\color{red}{N}},t)}{dt} &= \mathrm{bloch}(\vec{B},{M_0}_{\color{red}{N}}, {T_1}_{\color{red}{N}}, {T_2}_{\color{red}{N}}, {\Delta\omega}_{\color{red}{N}}, \vec{r}_{\color{red}{N}}, t)
+\end{aligned}
 $$
+One equation per spin
 
-## … but this part makes it special!
-
-![](presentation_files/figures/2DBloch.png){fig-align="center" width="90%"}
-
-How can we solve this for 10,000 spins? 
-
-(100x100)
-
-## The number of ODEs explodes quite rapidly
-
-![](presentation_files/figures/3DBloch.png){fig-align="center" width="90%"}
-
+::: {.fragment .spin-question fragment-index=3}
 How can we solve this for 100,000,000 spins?
+:::
+::::
+:::::
 
-(460x460x460)
+:::
+
+::: {.column width="45%"}
+
+<!-- ```{julia}
+using KomaMRI
+obj = brain_phantom3D()
+obj.motion = MotionList(
+  translate(1.0e-2, 0.0, 0.0, TimeRange(0.0, 1.0), AllSpins()),
+  rotate(0.0, 0.0, 30.0, TimeRange(0.0, 1.0), AllSpins()),
+)
+p = plot_phantom(obj; key=:T1, height=600, width=400, time_samples=11);
+open("presentation_files/figures/phantom_plot.html", "w") do io
+    KomaMRI.PlotlyBase.to_html(io, p)
+end
+``` -->
+
+<iframe src="presentation_files/figures/phantom_plot.html" width="100%" height="650" style="border: none;"></iframe>
+:::
+
+::::
 
 <!-- HOW ARE WE SIMULATING IT -->
 # What's KomaMRI.jl?
 
-## KomaMRI.jl[@castillo-passi_komamri_2023]
+## KomaMRI.jl [@castillo-passi_komamri_2023]
+
+:::{.columns}
+::: {.column width="25%"}
+<center>
+{{< qrcode https://juliahealth.org/KomaMRI.jl width=200 height=200 >}}
+<a href="https://juliahealth.org/KomaMRI.jl" style="font-size: 0.5em;">juliahealth.org/KomaMRI.jl</a>
+</center>
+:::
+::: {.column width="75%"}
 ![](presentation_files/figures/koma-schematic.svg)
+:::
+:::
 
 - Pulseq[@layton_pulseq_2017] as sequence definition.
 - MRD[@inati_ismrm_2017] (previously ISMRMRD) as raw data format.
 - **In this talk** we will mainly talk about the `.phantom`
 
-## The Julia programming language[@bezanson_julia_2017]
+## The Julia programming language [@bezanson_julia_2017]
 
 :::{.columns}
 ::: {.column width="70%"}
 - Similar syntax to MATLAB (commonly used in MRI community)
 - Multi-threading support
-- Excellent GPU support[@besard_rapid_2019; @besard_effective_2019]
-- GUI support (PlotlyJS.jl and Blink.jl)
+- Excellent GPU support [@besard_rapid_2019; @besard_effective_2019]
+- GUI support (PlotlyJS.jl and Bonito.jl)
 :::
 ::: {.column width="30%"}
 ![](presentation_files/figures/Julia.png)
-:::
-:::
-
-## Operator-splitting method
-
-:::{.columns}
-::: {.column width="45%"}
-![](presentation_files/figures/RF.svg){fig-align="center" width="100%"}
-:::
-::: {.column width="55%"}
-- Continuous problem ($t$):
-$$
-\begin{align*}
-\vec{M}_t &= ({{\color{red}A}} + {{\color{blue}B}})\vec{M}\\
-\vec{m}_t &= {{\color{red}A}} \vec{m}\\
-\vec{m}_t &= {{\color{blue}B}} \vec{m}\\
-\end{align*}
-$$
-- Discrete problem ($t_n \rightarrow t_{n+1}$):
-$$
-\begin{align*}
-\vec{m}^{n+1} &= \mathrm{e}^{{\mathrm{\color{red}A}} \Delta t} \vec{m}^{n}\\
-\vec{m}^{n+1} &= \mathrm{e}^{{\mathrm{\color{blue}B}} \Delta t} \vec{m}^{n}\\
-\vec{M}^{n+1} &= \mathrm{e}^{{\mathrm{\color{red}A}} \Delta t} \mathrm{e}^{\vec{\mathrm{\color{blue}B}} \Delta t} \vec{M}^{n}
-\end{align*}
-$$
 :::
 :::
 
@@ -147,13 +217,6 @@ Results can be exported to `.mat`.
 seq = read_seq("spiral_3T.seq")
 plot_seq(seq)
 ```
-```{julia}
-using KomaMRI
-seq = read_seq("presentation_files/spiral.seq");
-p = plot_seq(seq; height=500)
-savefig(p, "presentation_files/figures/spiral.html")
-nothing
-```
 :::{.columns}
 ::: {.column width="50%"}
 
@@ -161,13 +224,15 @@ nothing
 ```
 :::
 ::: {.column width="50%"}
-```{=html}
-<iframe src="presentation_files/figures/spiral.html" width="100%" height="520px"></iframe>
+```{julia}
+using KomaMRI
+seq = read_seq("presentation_files/spiral.seq");
+plot_seq(seq; height=500)
 ```
 :::
 :::
 
-## Koma achieved excellent accuracy for all tested cases[@castillo-passi_komamri_2023]
+<!-- ## Koma achieved excellent accuracy for all tested cases[@castillo-passi_komamri_2023]
 ![](presentation_files/figures/Comparison_JEMRIS.svg){fig-align="center"}
 
 ## Koma was significantly faster than MRiLab[@castillo-passi_komamri_2023]
@@ -176,28 +241,10 @@ nothing
 | **Name**       | **Intel i7-1165G7**    | **GTX 1650 Ti**       | **RTX 2080 Ti**       |
 | **JEMRIS**     | $\approx7\,\mathrm{min}$ | -                     | -                     |
 | **MRiLab**     | $1.56\,\mathrm{s} \pm 0.07\,\mathrm{s}$ | $0.84\,\mathrm{s} \pm 0.02\,\mathrm{s}$   | $0.91\,\mathrm{s} \pm 0.02\,\mathrm{s}$   |
-| **Koma**       | $1.82\,\mathrm{s} \pm 0.17\,\mathrm{s}$    | $0.32\,\mathrm{s} \pm 0.02\,\mathrm{s}$ | $0.15\,\mathrm{s} \pm 0.01\,\mathrm{s}$ |
+| **Koma**       | $1.82\,\mathrm{s} \pm 0.17\,\mathrm{s}$    | $0.32\,\mathrm{s} \pm 0.02\,\mathrm{s}$ | $0.15\,\mathrm{s} \pm 0.01\,\mathrm{s}$ | -->
 
-<!-- WHAT'S NEW -->
-# Updates since my previous talk (2023)
 
-## Package separation (Boris Oróstica)
-
-![](presentation_files/figures/koma-schema-subdirs.svg)
-
-Only use what you need.
-
-## Sub-packages have their own CI
-
-![](presentation_files/figures/SubpackageCI.png){fig-align="center"}
-
-- **KomaMRIBase**: Custom types and functions
-- **KomaMRICore**: Simulation functions
-- **KomaMRIFiles**: File I/O functions
-- **KomaMRIPlots**: Plotting functions
-- **KomaMRI**: User Interface
-
-## Enhanced GPU support (Ryan Kierulf)
+## GPU support 
 
 ![](presentation_files/figures/BuildkiteKoma.png){fig-align="center"}
 
@@ -244,18 +291,6 @@ raw = simulate(obj, seq, sys)
 ```
 :::
 
-## Buildkite CI and benchmark setup
-
-![](presentation_files/figures/BuildkiteCI.png){fig-align="center"}
-
-![](presentation_files/figures/BuildkiteBenchmarks.png){fig-align="center" width="65%"}
-
-## Kernel-based GPU programming
-We achieved **performance improvements** and **memory reductions**.
-
-![](presentation_files/figures/KernelBasedGPU.png){fig-align="center"}
-
-
 ## Distributed computing
 Koma is compatible with HPC and SLURM pipelines:
 
@@ -297,18 +332,41 @@ julia script.jl
 ```
 :::
 
-# New motion definition
+# Phantoms in KomaMRI
 
-## New motion def. (Pablo Villacorta) [@villacorta-aylagas_versatile_2025]
+## A phantom in KomaMRI is a set of spins {auto-animate=true auto-animate-duration="0.55"}
 
-![](presentation_files/figures/GUI_aorta.mp4){fig-align="center" width="80%" loop="true"}
+<table class="phantom-fields">
+<thead>
+<tr><th>Field</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>name</code></td><td>Phantom name.</td></tr>
+<tr><td><code>x</code>, <code>y</code>, <code>z</code></td><td>Initial spin positions in metres.</td></tr>
+<tr><td>$\rho$</td><td>Proton density.</td></tr>
+<tr><td><code>T1</code>, <code>T2</code>, <code>T2s</code></td><td>Relaxation times in seconds.</td></tr>
+<tr><td>$\Delta w$</td><td>Off-resonance in rad/s.</td></tr>
+<tr>
+<td data-id="motion-field"><code>motion</code></td>
+<td data-id="motion-meaning">Spin displacement model.</td>
+</tr>
+</tbody>
+</table>
 
-## Motion models
-::: {.columns}
-::: {.column width="40%"}
-![](presentation_files/figures/MotionModelKoma.png)
+## Motion moves those spins [@villacorta-aylagas_versatile_2026] {auto-animate=true auto-animate-duration="0.55"}
+
+<table class="phantom-fields">
+<tr>
+<td data-id="motion-field"><code>motion</code></td>
+<td data-id="motion-meaning">Spin displacement model.</td>
+</tr>
+</table>
+
+:::{.columns}
+::: {.column width="45%"}
+![](presentation_files/figures/MotionModelKoma.svg){style="height: 500px; width: auto;"}
 :::
-::: {.column width="60%"}
+::: {.column width="55%"}
 Case without motion:
 ```{julia}
 #| echo: true
@@ -322,172 +380,113 @@ Case with motion:
 obj = brain_phantom2D()
 obj.motion = translate(1.0e-2, 0.0, 0.0)
 ```
-
-Note that `translate` is a `Motion` and `Translate` is an `Action`.
-
 :::
 :::
 
-## Export phantoms with motion
-Let's export a generated phantom:
-```{julia}
-#| echo: true
-obj = brain_phantom2D()
-obj.motion = translate(1.0e-2, 0.0, 0.0)
-write_phantom(obj, "presentation_files/brain_motion.phantom")
-```
 
-Then, you can **share** it and load it elsewhere:
-```{julia}
-#| echo: true
-obj = read_phantom("presentation_files/brain_motion.phantom");
-obj.motion
-```
-This works for **very complicated** phantoms as well!
+## Actions: the shape of the displacement
 
-## Phantom file structure
+<table class="phantom-fields">
+<tr>
+<td data-id="motion-field"><code>motion</code></td>
+<td data-id="motion-meaning">Spin displacement model.</td>
+</tr>
+</table>
 
-![](presentation_files/figures/ph-file-format.svg)
-
-## Phantom file: actions
-
-![](presentation_files/figures/ph-actions.svg)
-
-## `Translate` action
-::: {.columns}
-::: {.column width="40%"}
-```{julia}
-#| echo: true
-obj.motion = translate(
-    1.0e-2, # x-displacement
-    0.0,    # y-displacement
-    0.0,    # z-displacement
-    TimeRange(
-      0.0,  # tstart
-      1.0   # tend
-    ), 
-    AllSpins()
-)
-```
-
-```{julia}
-#| echo: true
-obj.motion.action
-```
-
+:::{.columns}
+::: {.column width="45%"}
+![](presentation_files/figures/MotionModelKoma_action.svg){style="height: 500px; width: auto;"}
 :::
-::: {.column width="60%"}
-```{julia}
-obj = brain_phantom2D()
-obj.motion = translate(
-    1.0e-2, # x-displacement
-    0.0,    # y-displacement
-    0.0,    # z-displacement
-    TimeRange(0.0, 1.0), 
-    AllSpins()
-)
-p = plot_phantom_map(obj, :T1; height=500, time_samples=5)
-savefig(p, "presentation_files/figures/brain_translate.html")
-nothing
-```
-<iframe src="presentation_files/figures/brain_translate.html" width="100%" height="520px"></iframe>
-
+::: {.column width="55%"}
+- `Translate`, `Rotate`, `HeartBeat` — a few parameters
+- `Path`, `FlowPath` — a displacement sample per spin and per time
+- Custom, user-defined actions
 :::
 :::
 
-## `Rotate` action
-::: {.columns}
-::: {.column width="40%"}
-```{julia}
-#| echo: true
-obj.motion = rotate(
-    0.0,     # yaw
-    0.0,     # pitch
-    90.0,    # roll
-    TimeRange(
-      0.0,  # tstart
-      1.0   # tend
-    ), 
-    AllSpins()
-)
-```
-
-
-:::
-::: {.column width="60%"}
-```{julia}
-obj = brain_phantom2D()
-obj.motion = rotate(
-    0.0,     # yaw
-    0.0,     # pitch
-    90.0,    # roll
-    TimeRange(
-      0.0,  # tstart
-      1.0   # tend
-    ), 
-    AllSpins()
-)
-p = plot_phantom_map(obj, :T1; height=500, time_samples=5)
-savefig(p, "presentation_files/figures/brain_rotate.html")
-nothing
-```
-<iframe src="presentation_files/figures/brain_rotate.html" width="100%" height="520px"></iframe>
-
-:::
-:::
-
-## `MotionList`: composable `Motion`'s
+## `Translate`
 ::: {.columns}
 ::: {.column width="40%"}
 ```julia
-obj.motion = MotionList(
-  translate(# Translation 1
-    1.0e-2, # x-displacement
-    0.0,    # y-displacement
-    0.0,    # z-displacement
-    TimeRange(0.0, 1.0), 
-    AllSpins()
-  ),
-  translate(# Translation 2
-    0.0,    # x-displacement
-    1.0e-2, # y-displacement
-    0.0,    # z-displacement
-    TimeRange(1.0, 2.0), 
-    AllSpins()
-  ),
+obj.motion = translate(
+  1.0e-2, # dx [m]
+  0.0,    # dy
+  0.0,    # dz
+  TimeRange(0.0, 1.0),
+  AllSpins()
 )
 ```
 :::
 ::: {.column width="60%"}
 ```{julia}
 obj = brain_phantom2D()
-obj.motion = MotionList(
-  translate(# Translation 1
-    1.0e-2, # x-displacement
-    0.0,    # y-displacement
-    0.0,    # z-displacement
-    TimeRange(0.0, 1.0), 
-    AllSpins()
-  ),
-  translate(# Translation 2
-    0.0,    # x-displacement
-    1.0e-2, # y-displacement
-    0.0,    # z-displacement
-    TimeRange(1.0, 2.0), 
-    AllSpins()
-  ),
+obj.motion = translate(
+  1.0e-2, 0.0, 0.0,
+  TimeRange(0.0, 1.0),
+  AllSpins()
 )
-p = plot_phantom_map(obj, :T1; height=500)
-savefig(p, "presentation_files/figures/brain.html")
-nothing
+plot_phantom_map(obj, :T1; height=500, time_samples=5)
 ```
-<iframe src="presentation_files/figures/brain.html" width="100%" height="520px"></iframe>
-
 :::
 :::
 
-## Uniformly-sampled `Path`'s
 
+## `Rotate`
+::: {.columns}
+::: {.column width="40%"}
+```julia
+obj.motion = rotate(
+  0.0,    # pitch, about x [º]
+  0.0,    # roll,  about y
+  90.0,   # yaw,   about z
+  TimeRange(0.0, 1.0),
+  AllSpins()
+)
+```
+:::
+::: {.column width="60%"}
+```{julia}
+obj = brain_phantom2D()
+obj.motion = rotate(
+  0.0, 0.0, 90.0,
+  TimeRange(0.0, 1.0),
+  AllSpins()
+)
+plot_phantom_map(obj, :T1; height=500, time_samples=5)
+```
+:::
+:::
+
+## `HeartBeat`
+::: {.columns}
+::: {.column width="40%"}
+```julia
+obj.motion = heartbeat(
+  -0.4, # circumferential strain
+  0.2,  # radial strain
+  0.0,  # longitudinal strain
+  TimeRange(0.0, 1.0),
+  AllSpins()
+)
+```
+:::
+::: {.column width="60%"}
+```{julia}
+obj = heart_phantom()
+obj = obj[obj.T1 .== 1026e-3]
+obj.motion = heartbeat(
+  -0.4, # circumferential strain
+  0.2,  # radial strain
+  0.0,  # longitudinal strain
+  TimeRange(0.0, 1.0),
+  AllSpins()
+)
+plot_phantom_map(obj, :T1; height=500, time_samples=5)
+```
+:::
+:::
+
+## Trajectory-based actions: `Path`
 ::: {.columns}
 ::: {.column width="40%"}
 ```julia
@@ -525,150 +524,429 @@ dy = cumsum([zeros(Nspins) Δr .* randn(rng, Nspins, Nt)]; dims=2)
 dz = cumsum([zeros(Nspins) Δr .* randn(rng, Nspins, Nt)]; dims=2)
 random_walk = path(dx, dy, dz, TimeRange(0.0, T))
 obj.motion = random_walk
-p = plot_phantom_map(obj, :T1; time_samples=Nt÷4, height=500)
-savefig(p, "presentation_files/figures/random_walk.html")
+plot_phantom_map(obj, :T1; time_samples=Nt÷4, height=500)
+```
+:::
+:::
+
+## Trajectory-based actions: `FlowPath` 
+```{julia}
+#| echo: false
+using KomaMRI
+using Downloads
+import KomaMRI.KomaMRIPlots.Bonito
+
+phantom_file = joinpath("presentation_files", "0050_H_CERE_H_3D_RIGID_100000.phantom")
+if !isfile(phantom_file)
+    Downloads.download(
+        "https://zenodo.org/records/24288115/files/0050_H_CERE_H_3D_RIGID_100000.phantom?download=1",
+        phantom_file,
+    )
+end
+obj = read_phantom(phantom_file)
+fp = obj.motion.action
+obj.motion.action = FlowPath(fp.dx, fp.dy, fp.dz, fp.spin_reset)
+
+Bonito.configure_server!(listen_port=9501)
+running = Bonito.GLOBAL_SERVER[]
+if !isnothing(running) && running.port != 9501
+    close(running)
+    Bonito.GLOBAL_SERVER[] = nothing
+end
+server = Bonito.get_server()
+plot = plot_phantom(obj; key=:T1, height=500, width=1000, adaptive=true)
+Bonito.HTTPServer.route!(server, "/vmr" => Bonito.App() do session
+    Bonito.DOM.div(
+        Bonito.DOM.style("html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }"),
+        Bonito.jsrender(session, plot),
+    )
+end)
 nothing
 ```
-<iframe src="presentation_files/figures/random_walk.html" width="100%" height="520px"></iframe>
+
+<iframe src="http://127.0.0.1:9501/vmr" width="1100" height="500" style="border: none; background: transparent; display: block;"></iframe>
+
+::: {style="font-size: 0.55em"}
+CFD-generated particle trajectories [@mcgrath_2026_24288115].
+
+Available at: [KomaMRI Phantom Library](https://juliahealth.org/KomaMRIPhantoms/).
+:::
+
+## A new action is just a Julia file
+::: {.columns}
+::: {.column width="50%"}
+`GaussianKick.jl`:
+```julia
+struct GaussianKick{T<:Real} <: SimpleAction{T}
+    center::NTuple{3,T}
+    direction::NTuple{3,T}   # normalised
+    amplitude::T             # peak displacement [m]
+    sigma::T                 # width [m]
+end
+
+function displacement_x!(ux, action::GaussianKick, x, y, z, t)
+    cx, cy, cz = action.center
+    bump = exp.(-((x .- cx).^2 .+ (y .- cy).^2 .+ (z .- cz).^2) ./ (2 * action.sigma^2))
+    ux .= t .* action.amplitude .* bump .* action.direction[1]
+end
+function displacement_y!(ux, action::GaussianKick, x, y, z, t)
+    ...
+function displacement_z!(uz, action::GaussianKick, x, y, z, t)
+    ...
+```
+
+:::
+::: {.column width="50%"}
+`my_script.jl`:
+```julia
+using KomaMRI
+include("GaussianKick.jl")
+
+obj.motion = Motion(
+    action = GaussianKick(
+      (-0.06, -0.0145, 0.0), # center
+      (0.0, -1.0, 0.0), # direction
+      1e-2, 3e-2 # amplitude, sigma
+    ),   
+    time = TimeCurve([0.8, 1.0, 1.2], [0.0, 1.0, 0.0]),
+    spins = AllSpins()
+)
+
+
+
+
+
+```
 :::
 :::
 
-## `flowpath` can use CFD-generated particle trajectories [@villacorta-aylagas_versatile_2025]
 
-![](presentation_files/figures/FlowCFD.png){fig-align="center"}
+## The `time` field
 
-- 5 million spins
-- GPU NVIDIA Quadro RTX 4000 8 GB
+:::{.columns}
+::: {.column width="45%"}
+![](presentation_files/figures/MotionModelKoma_time.svg){style="height: 500px; width: auto;"}
+:::
+::: {.column width="55%"}
+```julia
+motion.time = TimeCurve(
+  t      = [0.0, 0.1, 0.2, 0.3, 0.4],
+  t_unit = [0.0, 0.2, 0.5, 0.9, 1.0],
+  periodic = true
+)
+```
+![](presentation_files/figures/time_curves.gif){style="height: 375px; width: auto;" fig-align="center"}
 
-## Faster simulations than CMRsim [@villacorta-aylagas_versatile_2025; @weine_cmrsim_2024]
+:::
+:::
 
-KomaMRI 9 min vs CMRsim 39 min:
+## The `spins` field
 
-![](presentation_files/figures/CMRsimComparison.png){fig-align="center"}
+:::{.columns}
+::: {.column width="45%"}
+![](presentation_files/figures/MotionModelKoma_spins.svg){style="height: 500px; width: auto;"}
+:::
+::: {.column width="55%"}
+```julia
+obj.motion = translate(-5e-4, 6e-4, 7e-4, TimeRange(0.0, 1.0), SpinRange(7500:15002));
+```
 
-## Distributed flow simulations across multiple GPUs [@villacorta-aylagas_versatile_2025]
-![](presentation_files/figures/ParallelGPUCardiac.png){fig-align="center"}
+```{julia}
+L = 1e-3 #hide
+Δx = 20e-6 #hide
+x = y = z = -L/2:Δx:L/2 #hide
+xx = reshape(x, (length(x),1,1)) #hide
+yy = reshape(y, (1,length(y),1)) #hide
+zz = reshape(z, (1,1,length(z))) #hide
+x = 1*xx .+ 0*yy .+ 0*zz #hide
+y = 0*xx .+ 1*yy .+ 0*zz #hide
+z = 0*xx .+ 0*yy .+ 1*zz #hide
+◼(L) =((abs.(x) .<= L/2) .& (abs.(y) .<= L/2) .& (abs.(z) .<= L/2)) #hide
+cube = ◼(L) - ◼(L - Δx) # Hollow cube #hide
+ρ = 1.0*cube #proton density #hide
+T1 = copy(ρ) #hide
+T1s = [100, 500, 1000, 2500, 2000, 1500] .* 1e-3 #hide
+idx_T1 = 1 #hide
+ϵ = 1e-5 #hide
+for (i, x) in enumerate([x,y,z]) #hide
+    for (j, L) in enumerate([-L/2, L/2]) #hide
+        T1[(L - ϵ) .<= x .<= (L + ϵ)] .= T1s[idx_T1] #hide
+        global idx_T1 += 1 #hide
+    end #hide
+end #hide
+obj = Phantom( x=x[ρ .!= 0], y=y[ρ .!= 0], z=z[ρ .!= 0], T1 = T1[ρ .!= 0] );
+obj.motion = translate(-5e-4, 6e-4, 7e-4, TimeRange(0.0, 1.0), SpinRange(7500:15002));
+plot_phantom_map(obj, :T1; height=350, time_samples=5)
+```
 
-- 7 million spins
-- 4 x NVIDIA RTX A5000 24 GB
+```julia
+moving   = obj[obj.T2 .== 80e-3]
+static   = obj[obj.T2 .!= 80e-3]
+moving.motion = translate(1e-2, 0.0, 0.0, TimeRange(0.0, 1.0))
+obj = moving + static
+```
+:::
+:::
 
-## So you can do a lot more stuff!
-![](presentation_files/figures/CMROpenSourceFig2.svg){fig-align="center"}
 
-## Flow and Acceleration Encoding
+## One `Motion` is action + time + spins
 
-Submitted to ISMRM by Charles McGrath, Stanford University.
+```{julia}
+#| echo: false
+obj = brain_phantom2D(); nothing
+```
+
+:::{.columns}
+::: {.column width="50%"}
+
+```{julia}
+#| echo: true
+obj.motion = Motion(
+    action = Translate(1.0e-2, 0.0, 0.0),
+    time   = TimeRange(0.0, 1.0),
+    spins  = SpinRange(1:1000),
+)
+```
+:::
+::: {.column width="50%"}
+
+```{julia}
+#| echo: true
+obj.motion = translate(
+  1.0e-2, 0.0, 0.0,
+  TimeRange(0.0, 1.0),
+  SpinRange(1:1000),
+)
+```
+:::
+:::
+Lower case action names are Motion constructors.
+
+## `MotionList`: several `Motion`'s
+::: {.columns}
+::: {.column width="40%"}
+```julia
+obj.motion = MotionList(
+  translate(# Translation 1
+    1.0e-2, # x-displacement
+    0.0,    # y-displacement
+    0.0,    # z-displacement
+    TimeRange(0.0, 1.0), 
+    AllSpins()
+  ),
+  translate(# Translation 2
+    0.0,    # x-displacement
+    1.0e-2, # y-displacement
+    0.0,    # z-displacement
+    TimeRange(1.0, 2.0), 
+    AllSpins()
+  ),
+)
+```
+:::
+::: {.column width="60%"}
+```{julia}
+obj = brain_phantom2D()
+obj.motion = MotionList(
+  translate(# Translation 1
+    1.0e-2, # x-displacement
+    0.0,    # y-displacement
+    0.0,    # z-displacement
+    TimeRange(0.0, 1.0), 
+    AllSpins()
+  ),
+  translate(# Translation 2
+    0.0,    # x-displacement
+    1.0e-2, # y-displacement
+    0.0,    # z-displacement
+    TimeRange(1.0, 2.0), 
+    AllSpins()
+  ),
+)
+plot_phantom_map(obj, :T1; height=500, time_samples=5)
+```
+
+:::
+:::
+
+<!-- ## Render the list to one `Path` or `FlowPath`
+
+```julia
+t = collect(range(0.0, T; length=Nt))
+xt, yt, zt = get_spin_coords(obj.motion, obj.x, obj.y, obj.z, t')
+obj.motion = path(
+    xt .- obj.x, yt .- obj.y, zt .- obj.z,
+    TimeCurve(t, collect(range(0.0, 1.0; length=Nt))),
+)
+``` -->
+
+## Phantom file format
+
+::: {.columns}
+::: {.column width="55%"}
+![](presentation_files/figures/ph-file-format.svg)
+:::
+::: {.column width="45%"}
+KomaMRIFiles.jl
+
+Phantom I/O interface:
+
+```julia
+write_phantom(obj, "example.phantom")
+obj = read_phantom("example.phantom")
+```
+
+<p style="margin-top: 2em;">Online Phantom Repository:</p>
+
+[KomaMRI Phantom Library](https://juliahealth.org/KomaMRIPhantoms/).
+
+:::
+:::
+
+
+# Use Examples
+
+## Diffusion-induced Signal Attenuation
+
+<iframe src="https://juliahealth.org/KomaMRI.jl/dev/tutorial/gen-07-DiffusionSignalAttenuation" width="100%" height="575" style="border: none; display: block;"></iframe>
+
+## Cardiac bSSFP with Arrhythmia
+
+<iframe src="https://juliahealth.org/KomaMRI.jl/dev/tutorial/gen-09-TriggeredCardiacBSSFP" width="100%" height="575" style="border: none; display: block;"></iframe>
+
+## Flow and Acceleration Encoding [@McGrath2026_434b60e4]
 
 ::: {.columns}
 ::: {.column width="50%"}
 ![](presentation_files/figures/charles_pipiline_figure_2.png)
-SimVascular + GrOpt + CMRseq/Pulseq + KomaMRI = ❤️
 :::
 ::: {.column width="50%"}
 ![](presentation_files/figures/charles_animation_velocity_figure_4.gif)
 :::
 :::
+SimVascular + GrOpt + CMRseq/Pulseq + KomaMRI = ❤️
 
-## You can accurately predict dynamics
+# Placenta Imaging: Reference Work
 
-![](presentation_files/figures/charles_aorta_figure_3.png){fig-align="center" width="80%"}
-
-CFD velocity field - particle paths - simulated PC acquisition -  estimate velocity
-
-# What's next?
-
-## The perfectly imperfect scanner
-
-Parallel imaging and high-order gradients (GIRF) [@zhang_data_stitching_2025].
-
-![](presentation_files/figures/MultipleCoils.png){fig-align="center"}
-
-## We have a PR that implements PI
-
-![](presentation_files/figures/ParallelImagingKoma.png){fig-align="center"}
-
-## More accurate and faster RF simulation
-
-Submitted to Sedona/ISMRM by me, Stanford University.
+## Maternal blood flow as a source of placental DWI contrast [@hutchinson_maternal_2025] {.ref-slide} 
 
 ::: {.columns}
 ::: {.column width="50%"}
-![](presentation_files/figures/accurate_rf_magnus_figure_2.gif){fig-align="center" width="90%"}
+![](presentation_files/figures/hutchinson2025_fig1ab.png){style="height: 400px; width: auto; display: block; margin-left: auto; margin-right: auto;"}
+
+Placental circulation, signal decay, and non-monotonic signal rebounds
 :::
 ::: {.column width="50%"}
-![](presentation_files/figures/magnus_rf_optimization_figure_6.gif){fig-align="center" width="100%"}
+![](presentation_files/figures/hutchinson2025_fig2ce.png){style="height: 400px; width: auto; display: block; margin-left: auto; margin-right: auto;"}
+
+2D model of maternal blood flow
+
+Flow simulation and signal behaviour
 :::
 :::
 
-## Reverse-mode automatic differentiation
+::: {.takeaway}
+**Maternal blood flow alone can reproduce complex placental DWI signal patterns.**
+:::
 
-Submitted to ISMRM by Kareem Fareed, Stanford University.
+::: {.notes}
+Placental DWI contrast is still poorly understood: attenuation can come from molecular diffusion, microvascular perfusion, or bulk blood flow.
 
-![](presentation_files/figures/reverse_mode_ad_kareem_figure_4.png){fig-align="center" width="60%"}
+This paper pairs in vivo PGSE DWI with a 2D model of maternal blood moving through the intervillous space.
 
+The simulation reproduces the two features seen in vivo: very fast signal loss, and non-monotonic decays (rebounds).
 
-<!-- CONCLUSIONS -->
-# Conclusions
-## KomaMRI.jl has a growing community
+A rebound is dephasing followed by rephasing when velocity varies inside the voxel. The usual biexponential IVIM model does not always describe that.
+:::
 
-:::{.columns}
+## Implications for IVIM biomarkers of placental dysfunction [@hutchinson_maternal_2025] {.ref-slide}
+
+::: {.columns}
 ::: {.column width="50%"}
-- Statistics:
+![](presentation_files/figures/hutchinson2025_fig3ac.png){style="height: 275px; width: auto; display: block; margin-left: auto; margin-right: auto;"}
 
-<center>
-![](https://img.shields.io/badge/dynamic/json?url=http%3A%2F%2Fjuliapkgstats.com%2Fapi%2Fv1%2Ftotal_downloads%2FKomaMRICore&query=total_requests&label=Downloads){height=30px}
-![](https://img.shields.io/github/stars/JuliaHealth/KomaMRI.jl?style=flat&label=Stars&color=blue){height=30px}
-</center>
-
-![](presentation_files/figures/KomaStars.png)
-
+Simulated IVIM maps and regional analysis
 :::
 ::: {.column width="50%"}
-![](presentation_files/figures/KomaWorldwide.png)
+![](presentation_files/figures/hutchinson2025_fig4ac.png){style="height: 275px; width: auto; display: block; margin-left: auto; margin-right: auto;"}
 
-- 18 Collaborators:
-
-![](https://contrib.rocks/image?repo=JuliaHealth/KomaMRI.jl){height=70px}
-</a>
-
+In vivo IVIM maps: healthy vs. compromised pregnancies
 :::
 :::
 
-## Show support!
+- Higher $f$ and $D^*$ towards the maternal side in healthy pregnancies.
+- Lower $D$ across all ROIs in compromised pregnancies.
+- Apparent diffusion-like signal decay without simulated Brownian motion.
 
-Star **KomaMRI.jl** on GitHub ⭐!
-<center>
-{{< qrcode https://github.com/JuliaHealth/KomaMRI.jl width="300" height="300">}}
-</center>
-
-Join JuliaHealth: `#health-and-medicine` on the Julia Slack.
-
-
-## Acknowledgements {.smaller}
-:::{.columns}
-::: {.column width="40%"}
-- Pablo Irarrázaval (UC)
-- René Botnar (KCL/UC)
-- Claudia Prieto (KCL/UC)
-- Jacob Zelko (JuliaHealth)
-- Ryan Kierulf (GSoC)
-- Boris Orostica (iHEALTH, UC)
-- Martín Stockle (iHEALTH, UC)
-- Kareem Fareed (REU, Stanford)
-- Dilum Aluthge (Julia)
-- Tim Besard (Julia)
-- and many more!
+::: {.takeaway}
+**IVIM parameters may reflect maternal haemodynamics, not only tissue diffusion and microvascular perfusion.**
 :::
-::: {.column width="60%"}
 
-![](presentation_files/figures/EnnisLab.png)
+::: {.notes}
+The simulated and in vivo maps share the same spatial pattern.
 
-1. NIH R01 HL171515
-2. American Physical Society DCOMP Travel Award
-2. Google Summer of Code 2024
-4. NumFocus small development grant
+In healthy pregnancies, $f$ and $D^*$ are higher near the maternal side. Compromised pregnancies show a lower $D$ in every ROI.
+
+The slow, diffusion-like decay appears even though the simulation has no Brownian motion. Bulk maternal flow can therefore contribute to $D$, not only to $f$ and $D^*$.
+
+Maternal blood flow is a major contributor to placental DWI contrast and can confound the usual reading of IVIM diffusion and perfusion parameters.
 :::
-:::
+
+# Creating a Placenta Phantom
+
+## Reference [@hutchinson_maternal_2025]
+
+![](presentation_files/figures/reference_phantom.png){height="100%"}
+
+## 1. FreeCAD model
+
+![](presentation_files/figures/freeCAD.gif){height="100%" fig-align="center"}
+
+## 2. Mesh generation and CFD simulation
+
+<div class="pipeline">
+  <div class="step file">CAD<br>.geo file</div>
+  <div class="arrow">→</div>
+  <div class="step process">gmsh</div>
+  <div class="arrow">→</div>
+  <div class="step file">Mesh<br>.msh file</div>
+  <div class="arrow">→</div>
+  <div class="step process">CFD<br>FEniCSx [@baratta_2025_18101307]</div>
+  <div class="arrow">→</div>
+  <div class="step file">Velocity<br>field map</div>
+</div>
+
+![](presentation_files/figures/cfd.png){width="100%" fig-align="center"}
+
+## 3. Particle Tracking with MRSimTracks
+
+<div class="pipeline">
+  <div class="step file">Velocity map<br>+ particle seeding</div>
+  <div class="arrow">→</div>
+  <div class="step process">MRSimTracks</div>
+  <div class="arrow">→</div>
+  <div class="step file">Spin<br>trajectories</div>
+  <div class="arrow">→</div>
+  <div class="step file">.phantom file</div>
+</div>
+
+![](presentation_files/figures/particle_tracks.gif){width="100%" fig-align="center"}
+
+## 4. Import into KomaMRI and configure
+
+<div class="pipeline">
+  <div class="step file">.phantom</div>
+  <div class="arrow">→</div>
+  <div class="step process">KomaMRI</div>
+  <div class="arrow">→</div>
+  <div class="step file">1\. Add motion<span class="sub">rigid: breathing<br>non-rigid: contractions, fetal kicks</span></div>
+  <div class="arrow">→</div>
+  <div class="step file">2\. Add imperfections<span class="sub">B0 inhomogeneities</span></div>
+</div>
+
+![](presentation_files/figures/koma_placenta.gif){width="100%" fig-align="center"}
+
+# Your turn!
 
 <!-- REFERENCES -->
 ## References {.scrollable}

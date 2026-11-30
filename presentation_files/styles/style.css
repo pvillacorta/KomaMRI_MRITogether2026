@@ -20,3 +20,170 @@
 .reveal .quarto-title-block > .title {
     margin-top: 300px !important;
 }
+
+.reveal .eq-small {
+    font-size: 0.58em;
+}
+
+.reveal table.phantom-fields {
+    width: 100%;
+    margin-left: 0;
+    table-layout: fixed;
+}
+
+.reveal table.phantom-fields th:first-child,
+.reveal table.phantom-fields td:first-child {
+    width: 32%;
+}
+
+.reveal table.phantom-fields tbody tr:only-child td {
+    border-top: 1px solid;
+    border-bottom: 1px solid;
+}
+
+.reveal .subpoints ul ul {
+    font-size: 0.78em;
+}
+
+.reveal .bloch-line {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.35em;
+    padding-left: 0.6em;
+}
+
+.reveal .bloch-line p {
+    margin: 0;
+}
+
+.reveal .bloch-swap {
+    display: grid;
+    justify-items: start;
+    align-items: center;
+}
+
+.reveal .bloch-swap > * {
+    grid-area: 1 / 1;
+}
+
+.reveal .bloch-swap .fragment {
+    transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.reveal .bloch-swap p {
+    margin: 0;
+}
+
+.reveal .spin-copies {
+    font-size: 0.72em;
+    margin-top: 0.15em;
+}
+
+.reveal .spin-slot {
+    display: grid;
+    align-items: start;
+}
+
+.reveal .spin-slot > * {
+    grid-area: 1 / 1;
+}
+
+.reveal .spin-slot .fragment {
+    transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.reveal .spin-in-column {
+    font-size: 0.48em;
+}
+
+.reveal .spin-question {
+    font-size: 2.05em;
+    margin-top: 1.0em;
+}
+
+.reveal .spin-question.fragment:not(.visible) {
+    display: none;
+}
+
+.reveal .spin-copies.fragment:not(.visible) {
+    display: none;
+}
+
+.reveal .spin-copies.fragment.visible {
+    display: block;
+    animation: spin-copies-in 0.4s ease;
+}
+
+@keyframes spin-copies-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.reveal .ref-slide h2 {
+    font-size: 34px !important;
+    margin-bottom: 0.2em;
+}
+
+.reveal .ref-slide {
+    font-size: 0.68em;
+}
+
+.reveal .ref-slide .column p {
+    text-align: center;
+    margin: 0.15em 0 0;
+}
+
+.reveal .ref-slide ul {
+    margin-top: 0.4em;
+    margin-bottom: 0.15em;
+}
+
+.reveal .ref-slide .takeaway {
+    margin-top: 0.3em;
+    margin-bottom: 0.1em;
+    text-align: center;
+}
+
+.reveal .pipeline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35em;
+    margin-top: 1.6em;
+}
+
+.reveal .pipeline .step {
+    border-radius: 12px;
+    padding: 0.65em 0.7em;
+    text-align: center;
+    line-height: 1.25;
+    font-size: 22px;
+    max-width: 11.5em;
+}
+
+.reveal .pipeline .step.file {
+    background: #e7f0fa;
+    border: 3px solid rgb(0, 78, 159);
+    color: rgb(0, 40, 90);
+}
+
+.reveal .pipeline .step.process {
+    background: rgb(0, 122, 135);
+    color: white;
+    border: 3px solid rgb(0, 122, 135);
+}
+
+.reveal .pipeline .arrow {
+    color: rgb(0, 78, 159);
+    font-size: 34px;
+    line-height: 1;
+    flex: 0 0 auto;
+}
+
+.reveal .pipeline .sub {
+    display: block;
+    font-size: 0.78em;
+    font-weight: 400;
+    margin-top: 0.3em;
+}
