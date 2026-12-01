@@ -180,7 +180,7 @@ MATLAB export (`.mat`)
 
 ![](presentation_files/figures/parallel-spins-simplified.svg)
 
-## KomaMRI plots Pulseq sequences [@layton_pulseq_2017] {#compatible-with-pulseqlayton_pulseq_2017}
+## Koma is compatible with Pulseq [@layton_pulseq_2017] {#compatible-with-pulseqlayton_pulseq_2017}
 ```julia
 seq = read_seq("presentation_files/spiral.seq")
 plot_seq(seq; show_seq_blocks=true)
