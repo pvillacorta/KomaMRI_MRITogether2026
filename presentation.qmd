@@ -651,11 +651,8 @@ motion.time = TimeCurve(
 ![](presentation_files/figures/MotionModelKoma_spins.svg){style="height: 500px; width: auto;"}
 :::
 ::: {.column width="55%"}
-```julia
-obj.motion = translate(-5e-4, 6e-4, 7e-4, TimeRange(0.0, 1.0), SpinRange(7500:15002));
-```
-
 ```{julia}
+#| echo: false
 L = 1e-3 #hide
 Δx = 20e-6 #hide
 x = y = z = -L/2:Δx:L/2 #hide
@@ -679,9 +676,27 @@ for (i, x) in enumerate([x,y,z]) #hide
     end #hide
 end #hide
 obj = Phantom( x=x[ρ .!= 0], y=y[ρ .!= 0], z=z[ρ .!= 0], T1 = T1[ρ .!= 0] );
-obj.motion = translate(-5e-4, 6e-4, 7e-4, TimeRange(0.0, 1.0), SpinRange(7500:15002));
+```
+
+```{julia}
+#| echo: true
+#| output: false
+spins = SpinRange(7500:15002)
+obj.motion = translate(
+    -5e-4, 6e-4, 7e-4,
+    TimeRange(0.0, 1.0), spins
+)
+```
+
+```{julia}
+#| echo: false
 plot_phantom_map(obj, :T1; height=350, time_samples=5)
 ```
+:::
+:::
+
+::: {.notes}
+You can also select spins by a tissue property and assign motion to that subset.
 
 ```julia
 moving   = obj[obj.T2 .== 80e-3]
@@ -689,7 +704,6 @@ static   = obj[obj.T2 .!= 80e-3]
 moving.motion = translate(1e-2, 0.0, 0.0, TimeRange(0.0, 1.0))
 obj = moving + static
 ```
-:::
 :::
 
 
