@@ -317,7 +317,7 @@ julia script.jl
 ```
 :::
 
-## Phantoms are collections of spins {#a-phantom-in-komamri-is-a-set-of-spins auto-animate=true auto-animate-duration="0.55"}
+## Phantoms are defined by per-spin properties {#a-phantom-in-komamri-is-a-set-of-spins auto-animate=true auto-animate-duration="0.55"}
 
 <table class="phantom-fields">
 <thead>
