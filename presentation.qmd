@@ -70,7 +70,7 @@ github.com/pvillacorta/KomaMRI_MRITogether2026
 ::::
 
 
-## The Bloch equations
+## What are we simulating? {#the-bloch-equations}
 Magnetization dynamics [@peder_2025_17967361]:
 
 :::: {.bloch-line}
