@@ -31,7 +31,7 @@ project:
   output-dir: _site      # where HTML + *_files go
   
 ---
-# You can download the slides and code {.unlisted #presentation-and-material-link}
+## You can download the slides and code {.center .unlisted #presentation-and-material-link}
 
 github.com/pvillacorta/KomaMRI_MRITogether2026
 
@@ -40,7 +40,6 @@ github.com/pvillacorta/KomaMRI_MRITogether2026
 </center>
 
 
-# Phantoms let us predict MR signals {#motivation-mri-simulation}
 ## Simulating MRI is useful {#simulating-the-mr-phenomenon}
 
 :::: {.columns}
@@ -131,9 +130,6 @@ brain_plot
 ::: {.notes}
 A numerical phantom stands in for a physical object in an MRI experiment. Each spin has an initial position and tissue properties, including relaxation times, proton density, and off-resonance. Optional motion changes its position and therefore the magnetic field it experiences. The Bloch equations evolve each spin's magnetization in time.
 :::
-
-<!-- HOW ARE WE SIMULATING IT -->
-# KomaMRI runs virtual MRI experiments {#whats-komamri.jl}
 
 ## KomaMRI uses Pulseq and MRD [@castillo-passi_komamri_2023] {#komamri.jl-castillo-passi_komamri_2023}
 
@@ -320,8 +316,6 @@ module load julia/1.10.2
 julia script.jl
 ```
 :::
-
-# KomaMRI phantoms can move {#phantoms-in-komamri}
 
 ## Phantoms are collections of spins {#a-phantom-in-komamri-is-a-set-of-spins auto-animate=true auto-animate-duration="0.55"}
 
@@ -812,8 +806,6 @@ obj = read_phantom("example.phantom")
 :::
 
 
-# Phantoms let us test imaging methods {#use-examples}
-
 ## These phantoms are ready to use [@komamri_phantom_library] {#diffusion-induced-signal-attenuation}
 
 <div class="phantom-gallery">
@@ -892,8 +884,6 @@ The simulation uses Steven Niederer’s KCL average heart model with respiratory
 :::
 SimVascular + GrOpt + CMRseq/Pulseq + KomaMRI = ❤️
 
-# Maternal flow shapes placental MRI {#placenta-imaging-reference-work}
-
 ## Flow can cause DWI signal rebounds [@hutchinson_maternal_2025] {.ref-slide #maternal-blood-flow-as-a-source-of-placental-dwi-contrast-hutchinson_maternal_2025}
 
 ::: {.columns}
@@ -953,8 +943,6 @@ The simulation produces slow, diffusion-like decay without Brownian motion. Bulk
 
 This complicates the interpretation of IVIM parameters as measures of tissue diffusion and microvascular perfusion.
 :::
-
-# We can build a placental flow phantom {#creating-a-placenta-phantom}
 
 ## The model has six placentones [@hutchinson_maternal_2025] {#reference-hutchinson_maternal_2025}
 
@@ -1020,7 +1008,7 @@ MRSimTracks follows seeded particles through the CFD velocity field to generate 
 After importing the phantom into KomaMRI, add rigid motion such as breathing and nonrigid motion such as contractions or fetal kicks. Field imperfections can include B0 inhomogeneity.
 :::
 
-# Now it’s your turn! {#your-turn}
+## Now it’s your turn! {.center #your-turn}
 
 <!-- REFERENCES -->
 ## These references document the methods {.scrollable #references}
