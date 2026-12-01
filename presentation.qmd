@@ -907,8 +907,6 @@ SimVascular + GrOpt + CMRseq/Pulseq + KomaMRI = ❤️
 
 ## We’ll simulate placental diffusion MRI {.center #placental-diffusion-mri}
 
-In the hackathon, you’ll use a placental phantom to explore how maternal blood flow affects the diffusion-weighted signal.
-
 ## Flow can cause DWI signal rebounds [@hutchinson_maternal_2025] {.ref-slide #maternal-blood-flow-as-a-source-of-placental-dwi-contrast-hutchinson_maternal_2025}
 
 ::: {.columns}
