@@ -808,7 +808,7 @@ write_phantom(obj, "example.phantom")
 obj = read_phantom("example.phantom")
 ```
 
-[KomaMRI Phantom Library](https://juliahealth.org/KomaMRIPhantoms/)
+[Share your phantoms here!](https://juliahealth.org/KomaMRIPhantoms/)
 
 :::
 :::
