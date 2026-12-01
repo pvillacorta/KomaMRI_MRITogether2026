@@ -969,7 +969,7 @@ This complicates the interpretation of IVIM parameters as measures of tissue dif
 
 ## The model has six placentones [@hutchinson_maternal_2025] {#reference-hutchinson_maternal_2025}
 
-![](presentation_files/figures/reference_phantom.png){height="100%"}
+![(A) Velocity field &emsp; (B) Resistance](presentation_files/figures/reference_phantom.png){fig-align="center"}
 
 ::: {.notes}
 Hutchinson et al. (2025) model a 2D placental section with six placentones. The model includes spiral artery inlets, venous outlets, and resistance to maternal flow through the intervillous space. The paper's supplementary Figure S2 shows flow direction and flow resistance.
