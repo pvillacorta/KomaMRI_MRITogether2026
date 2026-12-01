@@ -800,7 +800,9 @@ write_phantom(obj, "example.phantom")
 obj = read_phantom("example.phantom")
 ```
 
-[Share your phantoms here!](https://juliahealth.org/KomaMRIPhantoms/)
+Share your phantoms here!
+
+- [KomaMRIPhantoms](https://juliahealth.org/KomaMRIPhantoms/)
 
 :::
 :::
