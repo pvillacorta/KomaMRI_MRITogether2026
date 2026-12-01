@@ -22,7 +22,12 @@ code-line-numbers: false
 highlight-style: github-light
 filters:
    - include-code-files
-footer: "MRITogether 2026 - Pablo Villacorta-Aylagas & Carlos Castillo-Passi"
+# Keep citation details available on hover outside the slide sequence.
+footer: |
+  MRITogether 2026 - Pablo Villacorta-Aylagas & Carlos Castillo-Passi
+
+  ::: {#refs hidden="hidden"}
+  :::
 execute-dir: project
 julia:
   exeflags: 
@@ -681,10 +686,10 @@ obj = Phantom( x=x[ρ .!= 0], y=y[ρ .!= 0], z=z[ρ .!= 0], T1 = T1[ρ .!= 0] );
 ```{julia}
 #| echo: true
 #| output: false
-spins = SpinRange(7500:15002)
+affected_spins = SpinRange(7500:15002)
 obj.motion = translate(
     -5e-4, 6e-4, 7e-4,
-    TimeRange(0.0, 1.0), spins
+    TimeRange(0.0, 1.0), affected_spins
 )
 ```
 
@@ -972,33 +977,11 @@ Hutchinson et al. (2025) model a 2D placental section with six placentones. The 
 
 ![](presentation_files/figures/freeCAD.gif){height="100%" fig-align="center"}
 
-## 2. CFD predicts the velocity field {#mesh-generation-and-cfd-simulation}
-
-<div class="pipeline">
-  <div class="step file">CAD<br>.geo file</div>
-  <div class="arrow">→</div>
-  <div class="step process">gmsh</div>
-  <div class="arrow">→</div>
-  <div class="step file">Mesh<br>.msh file</div>
-  <div class="arrow">→</div>
-  <div class="step process">CFD<br>FEniCSx [@baratta_2025_18101307]</div>
-  <div class="arrow">→</div>
-  <div class="step file">Velocity<br>field</div>
-</div>
+## 2. CFD predicts the velocity field [@baratta_2025_18101307] {#mesh-generation-and-cfd-simulation}
 
 ![](presentation_files/figures/cfd.png){width="100%" fig-align="center"}
 
-## 3. Particle tracks give each spin a path {#particle-tracking-with-mrsimtracks}
-
-<div class="pipeline">
-  <div class="step file">Velocity map<br>+ particle seeding</div>
-  <div class="arrow">→</div>
-  <div class="step process">MRSimTracks</div>
-  <div class="arrow">→</div>
-  <div class="step file">Spin<br>trajectories</div>
-  <div class="arrow">→</div>
-  <div class="step file">.phantom file</div>
-</div>
+## 3. MRSimTracks traces spin paths [@mcgrath_mrsimtracks_2026] {#particle-tracking-with-mrsimtracks}
 
 ![](presentation_files/figures/particle_tracks.gif){width="100%" fig-align="center"}
 
@@ -1008,16 +991,6 @@ MRSimTracks follows seeded particles through the CFD velocity field to generate 
 
 ## 4. We add motion and field offsets {#import-into-komamri-and-configure}
 
-<div class="pipeline">
-  <div class="step file">.phantom</div>
-  <div class="arrow">→</div>
-  <div class="step process">KomaMRI</div>
-  <div class="arrow">→</div>
-  <div class="step file">1\. Add motion</div>
-  <div class="arrow">→</div>
-  <div class="step file">2\. Add imperfections</div>
-</div>
-
 ![](presentation_files/figures/koma_placenta.gif){width="100%" fig-align="center"}
 
 ::: {.notes}
@@ -1025,8 +998,3 @@ After importing the phantom into KomaMRI, add rigid motion such as breathing and
 :::
 
 ## Now it’s your turn! {.center #your-turn}
-
-<!-- REFERENCES -->
-## These references document the methods {.scrollable #references}
-::: {#refs}
-:::

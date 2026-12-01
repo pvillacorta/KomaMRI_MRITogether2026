@@ -228,39 +228,3 @@
     margin-bottom: 0.1em;
     text-align: center;
 }
-
-.reveal .pipeline {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35em;
-    margin-top: 1.6em;
-}
-
-.reveal .pipeline .step {
-    border-radius: 12px;
-    padding: 0.65em 0.7em;
-    text-align: center;
-    line-height: 1.25;
-    font-size: 22px;
-    max-width: 11.5em;
-}
-
-.reveal .pipeline .step.file {
-    background: #e7f0fa;
-    border: 3px solid rgb(0, 78, 159);
-    color: rgb(0, 40, 90);
-}
-
-.reveal .pipeline .step.process {
-    background: rgb(0, 122, 135);
-    color: white;
-    border: 3px solid rgb(0, 122, 135);
-}
-
-.reveal .pipeline .arrow {
-    color: rgb(0, 78, 159);
-    font-size: 34px;
-    line-height: 1;
-    flex: 0 0 auto;
-}
