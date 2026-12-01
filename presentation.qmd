@@ -1,5 +1,5 @@
 ---
-title: "KomaMRI predicts MR signals from numerical phantoms"
+title: "Introduction to numerical phantoms and MRI sequence simulation with KomaMRI"
 author: "Pablo Villacorta-Aylagas & Carlos Castillo-Passi"
 date: 1 December 2026
 toc: false
