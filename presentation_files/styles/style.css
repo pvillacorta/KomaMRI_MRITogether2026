@@ -21,10 +21,6 @@
     margin-top: 300px !important;
 }
 
-.reveal .eq-small {
-    font-size: 0.58em;
-}
-
 .reveal table.phantom-fields {
     width: 100%;
     margin-left: 0;
@@ -57,53 +53,120 @@
     margin: 0;
 }
 
-.reveal .bloch-swap {
+.reveal .slides #gpu-parallelization.present {
+    display: grid !important;
+    grid-template-rows: auto 1fr;
+}
+
+#gpu-parallelization > img {
+    align-self: center;
+}
+
+.reveal .phantom-gallery {
     display: grid;
-    justify-items: start;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px 16px;
+}
+
+.reveal .phantom-gallery figure {
+    margin: 0;
+    text-align: center;
+}
+
+.reveal .phantom-gallery img {
+    display: block;
+    width: 100%;
+    height: 205px;
+    object-fit: contain;
+    margin: 0 auto;
+}
+
+.reveal .phantom-gallery figcaption {
+    margin-top: 6px;
+    font-size: 22px;
+}
+
+.reveal .heart-phantom-figures {
+    display: grid;
+    grid-template-columns: 2.3fr 1.09fr 1fr;
+    gap: 12px 18px;
     align-items: center;
 }
 
-.reveal .bloch-swap > * {
-    grid-area: 1 / 1;
+.heart-phantom-figures .heart-flow {
+    grid-row: span 2;
 }
 
-.reveal .bloch-swap .fragment {
-    transition: opacity 0.28s ease, visibility 0.28s ease;
+.heart-phantom-figures .heart-tissues {
+    grid-column: span 2;
 }
 
-.reveal .bloch-swap p {
+.reveal .heart-phantom-figures figure {
     margin: 0;
+    text-align: center;
+}
+
+.reveal .heart-phantom-figures figcaption {
+    margin: 0 0 6px;
+    font-size: 25px;
+}
+
+.reveal .heart-phantom-figures img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.reveal .mra-example {
+    display: grid;
+    grid-template-columns: 5fr 9fr;
+    align-items: start;
+    gap: 20px;
+}
+
+.reveal .mra-example figure {
+    margin: 0;
+}
+
+.reveal .mra-example figcaption {
+    text-align: center;
+    margin: 0 0 8px;
+    font-size: 28px;
+}
+
+.reveal .mra-example img {
+    width: 100%;
+    max-width: 100%;
+    display: block;
+    margin: 0;
+}
+
+.reveal .mra-example figure:first-child img {
+    width: 50%;
+    margin-inline: auto;
+}
+
+.mra-comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.reveal .mra-comparison + img {
+    aspect-ratio: 2048 / 1100;
+    object-fit: cover;
+    object-position: bottom;
+}
+
+.reveal .mra-takeaway {
+    margin-top: 14px;
+    font-size: 29px;
 }
 
 .reveal .spin-copies {
     font-size: 0.72em;
     margin-top: 0.15em;
-}
-
-.reveal .spin-slot {
-    display: grid;
-    align-items: start;
-}
-
-.reveal .spin-slot > * {
-    grid-area: 1 / 1;
-}
-
-.reveal .spin-slot .fragment {
-    transition: opacity 0.28s ease, visibility 0.28s ease;
-}
-
-.reveal .spin-in-column {
-    font-size: 0.48em;
-}
-
-.reveal .spin-question {
-    font-size: 2.05em;
-    margin-top: 1.0em;
-}
-
-.reveal .spin-question.fragment:not(.visible) {
-    display: none;
 }
 
 .reveal .spin-copies.fragment:not(.visible) {
@@ -121,8 +184,7 @@
 }
 
 .reveal .ref-slide h2 {
-    font-size: 34px !important;
-    margin-bottom: 0.2em;
+    margin-bottom: 0;
 }
 
 .reveal .ref-slide {
@@ -132,6 +194,28 @@
 .reveal .ref-slide .column p {
     text-align: center;
     margin: 0.15em 0 0;
+}
+
+.reveal .ref-slide img.dwi-panel {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+.reveal .ref-slide img.ivim-map {
+    display: block;
+    height: 600px;
+    width: auto;
+    object-fit: cover;
+    object-position: left center;
+    margin: 0 auto;
+}
+
+@media (min-aspect-ratio: 3/2) {
+    .reveal .ref-slide img.ivim-map {
+        max-height: 570px;
+    }
 }
 
 .reveal .ref-slide ul {
@@ -179,11 +263,4 @@
     font-size: 34px;
     line-height: 1;
     flex: 0 0 auto;
-}
-
-.reveal .pipeline .sub {
-    display: block;
-    font-size: 0.78em;
-    font-weight: 400;
-    margin-top: 0.3em;
 }
