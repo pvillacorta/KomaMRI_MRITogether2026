@@ -43,7 +43,7 @@ github.com/pvillacorta/KomaMRI_MRITogether2026
 
 
 # Motivation: MRI simulation
-## Simulating MR signals {#simulating-the-mr-phenomenon}
+## Simulating MRI is useful {#simulating-the-mr-phenomenon}
 
 :::: {.columns}
 
