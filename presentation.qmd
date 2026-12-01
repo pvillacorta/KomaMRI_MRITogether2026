@@ -206,7 +206,7 @@ plot_seq(seq; show_seq_blocks=true, height=500)
 :::
 :::
 
-## ECG-triggered Open-MOLLI [@gaspar_openmolli_2024] {#ecg-triggered-open-molli}
+## Physio signals can be used for triggering! [@gaspar_openmolli_2024] {#ecg-triggered-open-molli}
 
 ```{julia}
 #| echo: true
