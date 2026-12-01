@@ -214,7 +214,7 @@ plot_seq(seq; show_seq_blocks=true, height=500)
 #| message: false
 seq = read_seq("presentation_files/OpenMOLLI_Linear.seq")
 physio = CardiacSignal(; heart_rate=1.0)  # One R peak per second (60 bpm)
-plot_seq(seq; physio, height=460)
+plot_seq(seq; physio, height=410)
 ```
 
 ::: {.notes}
@@ -792,13 +792,13 @@ obj.motion = path(
 )
 ``` -->
 
-## Phantom file format
+## HDF5-based phantom file format {#phantom-file-format}
 
 ::: {.columns}
-::: {.column width="55%"}
-![](presentation_files/figures/ph-file-format.svg)
+::: {.column width="38%"}
+![](presentation_files/figures/ph-file-format.svg){width="95%"}
 :::
-::: {.column width="45%"}
+::: {.column width="62%"}
 `KomaMRIFiles.jl`
 
 Read and write `.phantom` files:
