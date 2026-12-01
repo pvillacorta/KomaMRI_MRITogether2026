@@ -183,6 +183,10 @@
     to { opacity: 1; }
 }
 
+#reference-hutchinson_maternal_2025 .caption {
+    text-align: center;
+}
+
 .reveal .ref-slide h2 {
     margin-bottom: 0;
 }

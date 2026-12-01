@@ -1000,3 +1000,5 @@ After importing the phantom into KomaMRI, add rigid motion such as breathing and
 :::
 
 ## Now it’s your turn! {.center #your-turn}
+
+![](presentation_files/figures/hackathon-koma-jupyter.png){width="100%" fig-align="center" fig-alt="KomaMRI alongside the Jupyter notebook for the placental diffusion MRI hackathon."}
